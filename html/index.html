@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>gk_campath</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="hidden">
+    <!-- Path list -->
+    <div id="view-list" class="panel hidden">
+      <div class="panel-header">
+        <h1>カメラパス一覧</h1>
+        <button type="button" class="icon-btn" id="btn-close-list" title="閉じる">✕</button>
+      </div>
+      <div class="panel-body">
+        <div id="path-list" class="path-list"></div>
+        <div id="path-list-empty" class="empty-state hidden">
+          <div class="empty-icon">🎬</div>
+          <p>カメラパスがありません</p>
+        </div>
+      </div>
+      <div class="panel-footer">
+        <button type="button" class="btn btn-ghost" id="btn-list-cancel">閉じる</button>
+        <button type="button" class="btn btn-primary" id="btn-create">+ 新規作成</button>
+      </div>
+    </div>
+
+    <!-- Path editor (2-column studio layout) -->
+    <div id="view-edit" class="panel panel-studio hidden">
+      <div class="panel-header">
+        <div class="header-title-wrap">
+          <span class="brand-tag">STUDIO</span>
+          <h1 id="edit-title">カメラパス編集</h1>
+        </div>
+        <button type="button" class="icon-btn" id="btn-close-edit" title="閉じる">✕</button>
+      </div>
+
+      <div class="studio-grid">
+        <!-- Left column: Settings & actions -->
+        <div class="studio-left">
+          <div class="studio-section-label">基本情報</div>
+          <label class="field">
+            <span>パス名 (ID) <small class="field-hint">半角英数字、"_"、"-" のみ</small></span>
+            <input type="text" id="field-name" placeholder="例: showroom_main" maxlength="64" />
+          </label>
+          <label class="field">
+            <span>表示名</span>
+            <input type="text" id="field-label" placeholder="例: ショールーム本館" maxlength="128" />
+          </label>
+
+          <div class="section-divider" aria-hidden="true"></div>
+          <div class="studio-section-label">時間設定</div>
+          <div class="timing-stack">
+            <label class="field">
+              <span>全体時間 <small class="field-hint">移動+停止の合計</small></span>
+              <div class="input-with-unit">
+                <input type="number" id="field-total" min="0" step="100" readonly />
+                <span class="unit">ms</span>
+              </div>
+            </label>
+            <button type="button" class="btn btn-secondary btn-block btn-sm" id="btn-total-custom">カスタム</button>
+            <div class="section-divider" aria-hidden="true"></div>
+            <div class="studio-section-label">開始・終了時の演出</div>
+            <button type="button" class="btn btn-secondary btn-block btn-sm" id="btn-advanced-toggle">詳細設定</button>
+          </div>
+
+          <div class="studio-left-footer">
+            <button type="button" class="btn btn-secondary btn-block" id="btn-preview">▶ プレビュー</button>
+            <div class="studio-action-row">
+              <button type="button" class="btn btn-ghost" id="btn-edit-cancel">戻る</button>
+              <button type="button" class="btn btn-primary" id="btn-save">保存</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right column: Camera points / Advanced settings -->
+        <div class="studio-right">
+          <div id="panel-points" class="studio-right-panel">
+            <div class="studio-right-head">
+              <div class="section-title">
+                <span>ポイント</span>
+                <span class="badge" id="points-badge">0</span>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-add-point">+ 追加</button>
+            </div>
+
+            <div class="studio-points-scroll">
+              <div id="points-header" class="points-header hidden">
+                <span class="col-handle"></span>
+                <span class="col-index">#</span>
+                <span class="col-coords">座標</span>
+                <span class="col-time">移動時間</span>
+                <span class="col-hold">停止時間</span>
+                <span class="col-actions">操作</span>
+              </div>
+              <div id="points-list" class="points-list"></div>
+              <div id="points-empty" class="empty-box">
+                <svg class="cam-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/>
+                  <circle cx="12" cy="13" r="3.5"/>
+                </svg>
+                <p>カメラポイントがありません</p>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-add-point-empty">+ ポイントを追加</button>
+              </div>
+            </div>
+
+            <div id="points-pagination" class="points-pagination hidden">
+              <button type="button" class="page-btn" id="btn-page-prev" title="前のページ">‹</button>
+              <span id="page-info" class="page-info">1 / 1</span>
+              <button type="button" class="page-btn" id="btn-page-next" title="次のページ">›</button>
+            </div>
+          </div>
+
+          <div id="panel-advanced" class="studio-right-panel hidden">
+            <div class="studio-right-head">
+              <div class="section-title">
+                <span>詳細設定</span>
+              </div>
+            </div>
+            <div class="advanced-scroll">
+              <div class="studio-section-label">開始演出</div>
+              <label class="field">
+                <span>最初のポイントへの移動</span>
+                <select id="field-start-mode">
+                  <option value="default">デフォルト（現在視点から移動）</option>
+                  <option value="at_first_fade">最初のポイントから開始（フェードアウトあり）</option>
+                </select>
+              </label>
+              <p class="field-note" id="start-mode-note">最初のポイントの移動時間は使用されず、入力も無効になります。</p>
+
+              <div class="section-divider" aria-hidden="true"></div>
+              <div class="studio-section-label">視点復帰</div>
+              <label class="field">
+                <span>視点復帰の演出</span>
+                <select id="field-return-mode">
+                  <option value="direct">デフォルト（プレイヤー視点へ直接復帰）</option>
+                  <option value="via_first">最終→最初のポイント経由で復帰</option>
+                </select>
+              </label>
+
+              <label class="check-field">
+                <input type="checkbox" id="field-return-fade" />
+                <span>戻る際、画面をフェードアウトする</span>
+              </label>
+
+              <label class="field">
+                <span>視点復帰時間</span>
+                <div class="input-with-unit">
+                  <input type="number" id="field-return" min="0" step="100" />
+                  <span class="unit">ms</span>
+                </div>
+              </label>
+
+              <div id="return-loop-fields" class="return-loop-fields hidden">
+                <label class="field">
+                  <span>最終→最初の移動時間</span>
+                  <div class="input-with-unit">
+                    <input type="number" id="field-return-loop-transition" min="0" step="100" />
+                    <span class="unit">ms</span>
+                  </div>
+                </label>
+                <label class="field">
+                  <span>最初ポイントでの停止時間</span>
+                  <div class="input-with-unit">
+                    <input type="number" id="field-return-loop-hold" min="0" step="100" />
+                    <span class="unit">ms</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="focus-hint" class="focus-hint"><kbd>C</kbd> <span id="focus-hint-text">移動操作に切替</span></div>
+
+    <!-- Custom total duration modal -->
+    <div id="total-custom-modal" class="modal-overlay hidden">
+      <div class="modal-card" role="dialog" aria-labelledby="total-custom-title">
+        <div class="modal-header">
+          <h2 id="total-custom-title">全体時間をカスタムで設定</h2>
+        </div>
+        <div class="modal-body">
+          <label class="field">
+            <div class="input-with-unit">
+              <input type="number" id="field-total-custom" min="0" step="100" placeholder="例: 10000" />
+              <span class="unit">ms</span>
+            </div>
+          </label>
+          <ul class="custom-notes">
+            <li>設定後、ポイント間の移動時間は設定した時間を<br>ポイント数で割った均等な値が反映されます。</li>
+            <li>停止時間は含まれません。<br>既に停止時間が設定されている場合は決定後、<br>入力した全体時間に自動的に加算されます。</li>
+          </ul>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="btn-total-custom-cancel">キャンセル</button>
+          <button type="button" class="btn btn-primary" id="btn-total-custom-apply">決定</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Freecam help overlay -->
+  <div id="freecam-help" class="freecam-help hidden">
+    <div class="freecam-card">
+      <div class="freecam-title">
+        <span class="info">ⓘ</span> カメラ位置を設定
+        <span id="freecam-jump-meta" class="freecam-jump-meta hidden">ポイント <strong id="freecam-jump-counter">0 / 0</strong></span>
+      </div>
+      <div class="freecam-grid">
+        <div class="ctrl"><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>移動</span></div>
+        <div class="ctrl"><span class="keys"><kbd>Mouse</kbd></span><span>視点</span></div>
+        <div class="ctrl"><span class="keys"><kbd>Scroll</kbd></span><span>速度</span></div>
+        <div class="ctrl"><span class="keys"><kbd>Q</kbd></span><span>上昇</span></div>
+        <div class="ctrl"><span class="keys"><kbd>E</kbd></span><span>下降</span></div>
+        <div class="ctrl" id="freecam-jump-ctrl"><span class="keys"><kbd>G(前)</kbd><kbd>H(次)</kbd></span><span>設定済みへ移動</span></div>
+        <div class="ctrl"><span class="keys"><kbd>Enter</kbd></span><span>決定</span></div>
+        <div class="ctrl"><span class="keys"><kbd>Esc</kbd></span><span>戻る</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Playback / preview status overlay -->
+  <div id="playback-status" class="preview-status hidden">
+    <span class="preview-dot"></span>
+    <span id="playback-preview-meta" class="playback-preview-meta hidden">
+      <span class="preview-label">プレビュー</span>
+      <strong id="preview-counter">1 / 1</strong>
+      <span id="preview-phase" class="preview-phase">移動中</span>
+    </span>
+    <span id="playback-skip-hint" class="preview-cancel hidden"><kbd>Esc</kbd> スキップ</span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
