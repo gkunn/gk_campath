@@ -4,6 +4,10 @@
 
 - **パスの作成・編集** … 管理コマンド `/campath`（ACE 権限が必要）
 - **再生** … 他スクリプトから `exports` / イベントで呼び出す
+<img width="605" height="406" alt="image" src="https://github.com/user-attachments/assets/219e6860-9cb6-4b4d-9b5c-38a9977fd57b" />
+<img width="1130" height="1187" alt="image" src="https://github.com/user-attachments/assets/bc274168-a81c-402d-8187-90ee5a951cc9" />
+<img width="2559" height="1439" alt="image" src="https://github.com/user-attachments/assets/33938242-c7ac-477b-8488-1bfc053c85a6" />
+<img width="2559" height="1439" alt="image" src="https://github.com/user-attachments/assets/fe4c9935-ffb1-4dc4-9c11-4cdc4ba7429d" />
 
 ## 依存
 
@@ -28,7 +32,7 @@ add_ace group.admin gk_campath.admin allow
 
 ## パスの設定（管理ツール）
 
-他スクリプトからは使いません。権限のあるプレイヤーがゲーム内で設定します。
+権限のあるプレイヤーがゲーム内で設定可能です。
 
 1. 権限のあるプレイヤーでサーバーに入り、チャットで `/campath` を実行する
 2. **新規作成** を押す
@@ -143,8 +147,9 @@ end)
 
 **qbx_hud（Qbox）**
 
-`qbx_hud` の標準イベント（`qbx_hud:client:hideHud`）は車両 HUD のみ対象のため、プレイヤー HUD も含めて隠す場合は
-例として `qbx_hud/client/main.lua` の末尾に以下の export を追加して呼び出します。
+`qbx_hud` の標準イベント（`qbx_hud:client:hideHud`）は車両 HUD のみ対象のため、
+プレイヤー HUD も含めて隠す場合は例として `qbx_hud/client/main.lua` の末尾に
+以下の export を追加して呼び出します。
 ※シネマティックモードを使用
 
 ```lua
@@ -171,16 +176,3 @@ end)
 ```
 
 > 利用中の HUD のドキュメントに合わせて、非表示 / 再表示の呼び出しを書き換えてください。
-
-## 設定
-
-`config.lua` で変更可能:
-
-- コマンド名 (`Config.Command`)
-- ACE (`Config.AdminAce`) / 再生にも権限を要求するか (`Config.RequirePermissionToPlay`)
-- フェード時間 (`Config.FadeMs`)
-- 新規パス・ポイントの初期値 (`Config.Defaults`)
-- フリーカム速度・感度 (`Config.Freecam`)
-- 編集中マーカー (`Config.Marker`)
-- 再生デフォルト (`Config.Playback`)
-- 通知文言 (`Config.Locale`)
